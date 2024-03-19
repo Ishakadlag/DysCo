@@ -1,5 +1,5 @@
 import React from 'react';
-import { AiFillInstagram, AiFillYoutube, AiFillTwitterCircle, AiFillLinkedin } from "react-icons/ai";
+import { AiFillGithub, AiFillLinkedin } from "react-icons/ai";
 import './Footer.css';
 
 const Footer = () => {
