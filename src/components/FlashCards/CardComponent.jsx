@@ -17,7 +17,7 @@ const CardComponent = ({id, name, imageUrl}) => {
             Authorization: `Bearer ${user?.accessToken}`,
           },
         };
-        const response = await axios.delete(`${apiURL}/card/delete/${id}`, config);
+        const response = await axios.delete(`${apiURL}/api/v1/card/delete/${id}`, config);
         if(response && response.status == 200) {
           toast.success("Card deleted successfully!!")
         }

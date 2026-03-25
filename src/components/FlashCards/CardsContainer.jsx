@@ -20,7 +20,7 @@ const FlashCardsContainer = () => {
               Authorization: `Bearer ${user?.accessToken}`,
             },
           };
-          const response = await axios.get(`${apiURL}/card/`, config);
+          const response = await axios.get(`${apiURL}/api/v1/card/`, config);
           if(response && response.status == 200 && response.data) {
             setCards(response?.data?.cards)
           }

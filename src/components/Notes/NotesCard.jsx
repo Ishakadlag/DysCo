@@ -31,7 +31,7 @@ const NotesCard = ({ id, title, content }) => {
 						  Authorization: `Bearer ${user?.accessToken}`,
 						},
 					  };
-					const response = await axios.delete(`${apiURL}/note/delete/${id}`, config);
+					const response = await axios.delete(`${apiURL}/api/v1/note/delete/${id}`, config);
 					if(response && response.status ===200) {
 						toast.success("Deleted successfully");
 					}

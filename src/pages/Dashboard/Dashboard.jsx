@@ -8,6 +8,8 @@ import TextToSpeech from '../../components/TextToSpeech/TextToSpeech';
 import Summary from '../../components/Summary/Summary';
 import SpeechToText from '../../components/SpeechToText/SpeechToText';
 import FlashCards from '../../components/FlashCards/FlashCards';
+import ListeningGame from '../../components/Games/ListeningGame';
+import PronunciationGame from '../../components/Games/PronunciationGame';
 import "./Dashboard.css";
 
 const Dashboard = () => {
@@ -53,6 +55,8 @@ const Dashboard = () => {
           {activeComponent === 'summary' && <Summary />}
           {activeComponent === 'tts' && <TextToSpeech />}
           {activeComponent === 'cards' && <FlashCards />}
+          {activeComponent === 'listening' && <ListeningGame />}
+          {activeComponent === 'pronunciation' && <PronunciationGame />}
         </div>
       </div>
     </div>

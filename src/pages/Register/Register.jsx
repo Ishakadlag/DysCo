@@ -13,7 +13,7 @@ const Register = () => {
 
   const handleRegistration = async () => {
     try {
-      const res = await axios.post(`${apiURL}/user/register`, {
+      const res = await axios.post(`${apiURL}/api/v1/user/register`, {
         name,
         email,
         password,
@@ -34,7 +34,7 @@ const Register = () => {
   return (
     <div className='register__page__container'>
       <div className='register__body'>
-        <h1>Register on LexiLearn</h1>
+        <h1>Register on DysCo</h1>
         <div className='register__form'>
           <div>
             <input

@@ -23,7 +23,7 @@ const NotesContainer = () => {
               'Content-Type': 'multipart/form-data',
             },
           };
-          const response = await axios.get(`${apiURL}/note/all`, config);
+          const response = await axios.get(`${apiURL}/api/v1/note/all`, config);
           if (response && response.status === 200) {
             setNotes(response.data.notes);
           }

@@ -19,7 +19,7 @@ const NewNote = () => {
             Authorization: `Bearer ${user?.accessToken}`,
           },
         };
-        const response = await axios.post(`${apiURL}/note/add`, { title, content }, config);
+        const response = await axios.post(`${apiURL}/api/v1/note/add`, { title, content }, config);
         if(response && response.status == 201) {
           toast.success("Note Added Successfully");
           setTitle('');

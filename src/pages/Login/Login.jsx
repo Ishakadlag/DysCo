@@ -15,7 +15,7 @@ const Login = () => {
 
   const handleLogin = async () => {
     try {
-      const res = await axios.post(`${apiURL}/user/login`, {
+      const res = await axios.post(`${apiURL}/api/v1/user/login`, {
         email,
         password,
       });
@@ -49,7 +49,7 @@ const Login = () => {
   return (
     <div className='login__page__container'>
       <div className='login__body'>
-        <h1>Login To LexiLearn</h1>
+        <h1>Login To DysCo</h1>
         <div className='login__form'>
           <div>
             <input

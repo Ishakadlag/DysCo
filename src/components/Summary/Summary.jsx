@@ -20,7 +20,7 @@ const Summary = () => {
             Authorization: `Bearer ${user?.accessToken}`
           }
         };
-        const response = await axios.post(`${apiURL}/summary/`, {text}, config);
+        const response = await axios.post(`${apiURL}/api/v1/summary/`, {text}, config);
         if(response && response.status == 200 && response.data) {
           setSummary(response.data.summary)
         }

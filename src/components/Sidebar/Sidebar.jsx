@@ -25,6 +25,8 @@ const Sidebar = ({ handleButtonClick }) => {
           <span className={`sidebar__btn ${getTabClassName('summary')}`} onClick={() => handleTabClick('summary')}>Summary</span>
           <span className={`sidebar__btn ${getTabClassName('tts')}`} onClick={() => handleTabClick('tts')}>Text To Speech</span>
           <span className={`sidebar__btn ${getTabClassName('cards')}`} onClick={() => handleTabClick('cards')}>Flash Cards</span>
+          <span className={`sidebar__btn ${getTabClassName('listening')}`} onClick={() => handleTabClick('listening')}>Listening Game</span>
+          <span className={`sidebar__btn ${getTabClassName('pronunciation')}`} onClick={() => handleTabClick('pronunciation')}>Pronunciation Game</span>
       </div>
       <div className='sidebar__mobile__container'>
         <select value={activeTab} onChange={handleSelectChange}>
@@ -33,6 +35,8 @@ const Sidebar = ({ handleButtonClick }) => {
           <option value="summary">Summary</option>
           <option value="tts">Text to Speech</option>
           <option value="cards">Flash Cards</option>
+          <option value="listening">Listening Game</option>
+          <option value="pronunciation">Pronunciation Game</option>
         </select>
       </div>
     </div>
