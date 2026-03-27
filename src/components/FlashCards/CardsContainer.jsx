@@ -30,14 +30,14 @@ const FlashCardsContainer = () => {
         toast.error(error?.message);
       }
     }
-		fetchAllCards()
-	}, [user, cards])
+    fetchAllCards();
+  }, [user]);
 
   return (
     <div className='cards__container'>
       {cards?.length > 0 ? (
         cards.map((card) => (
-          <CardComponent key={card._id} id={card._id} name={card.name} imageUrl={card.imageUrl} />
+          <CardComponent key={card._id} id={card._id} name={card.name} description={card.description} imageUrl={card.imageUrl} />
         ))
       ) : (
         <h1>No cards present</h1>

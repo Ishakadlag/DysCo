@@ -21,6 +21,8 @@ const ObjectDetector = () => {
   const [detectedClass, setDetectedClass] = useState('');
   const [isReady, setIsReady] = useState(false);
   const [bestDetection, setBestDetection] = useState('');
+  const [objectInfo, setObjectInfo] = useState('');
+  const [objectStatus, setObjectStatus] = useState('Waiting for object...');
   const [mode, setMode] = useState('coco');
   
   const webcamRef = useRef(null);
@@ -40,6 +42,31 @@ const ObjectDetector = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const fetchObjectInfo = async (objectName) => {
+      if (!objectName) {
+        setObjectInfo('');
+        return;
+      }
+
+      try {
+        const wikiName = encodeURIComponent(objectName.replace(/\s+/g, '_'));
+        const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${wikiName}`;
+        const response = await axios.get(url);
+        if (response.data && response.data.extract) {
+          setObjectInfo(response.data.extract);
+        } else {
+          setObjectInfo('No detailed information found.');
+        }
+      } catch (error) {
+        console.error('Object info fetch failed:', error?.message || error);
+        setObjectInfo('No detailed information found.');
+      }
+    };
+
+    fetchObjectInfo(bestDetection);
+  }, [bestDetection]);
+
   const stopDetection = () => {
     setIsDetecting(false);
     if (detectionIntervalRef.current) {
@@ -47,13 +74,13 @@ const ObjectDetector = () => {
       detectionIntervalRef.current = null;
     }
     if (handsRef.current) {
-      // mediaPipe hands API has no explicit dispose method on JS helper, but we can deselect reference
       handsRef.current = null;
     }
     setIsReady(false);
     setDetectedClass('');
     setDetectedScore(0);
     setDetection('');
+    setObjectStatus('Detection stopped.');
   };
 
   const ensureHands = async () => {
@@ -77,6 +104,7 @@ const ObjectDetector = () => {
     setIsDetecting(true);
     historyRef.current = [];
     setBestDetection('');
+    setObjectStatus('Detecting... hold an object in front of camera');
 
     if (mode === 'hands') {
       await ensureHands();
@@ -176,12 +204,12 @@ const ObjectDetector = () => {
       const frameArea = videoWidth * videoHeight;
       const candidateArea = candidate.bbox[2] * candidate.bbox[3];
 
-      if (candidate.class === 'person' && (candidate.score < 0.93 || candidateArea < frameArea * 0.15)) {
-        candidate = filtered.find(item => item.class !== 'person') || null;
-      }
-
-      if (candidate && candidate.class === 'person' && candidate.score < 0.93) {
-        candidate = null;
+      // Allow person detection if reasonably confident.
+      if (candidate.class === 'person') {
+        if (candidate.score < 0.60 || candidateArea < frameArea * 0.05) {
+          // if the person is weak, check next best non-person object
+          candidate = filtered.find(item => item.class !== 'person') || candidate;
+        }
       }
 
       mostLikely = candidate;
@@ -190,6 +218,7 @@ const ObjectDetector = () => {
     if (mostLikely) {
       setDetectedClass(mostLikely.class);
       setDetectedScore(mostLikely.score);
+      setObjectStatus(`Detected: ${mostLikely.class} at ${(mostLikely.score * 100).toFixed(0)}%`);
       historyRef.current.unshift(mostLikely.class);
       if (historyRef.current.length > STABILITY_WINDOW) {
         historyRef.current.pop();
@@ -204,7 +233,10 @@ const ObjectDetector = () => {
       if (stableClass) {
         setDetection(stableClass);
         setBestDetection(stableClass);
+        setObjectStatus(`Stable object: ${stableClass}. Fetching info...`);
       }
+    } else {
+      setObjectStatus('No object detected with sufficient confidence. Please try again.');
     }
 
     drawRect(filtered, videoWidth, videoHeight);
@@ -244,12 +276,16 @@ const ObjectDetector = () => {
             Authorization: `Bearer ${user?.accessToken}`,
           },
         };
-        const response = await axios.post(`${apiURL}/api/v1/card/add/`, { name: bestDetection }, config);
+        const response = await axios.post(`${apiURL}/api/v1/card/add/`, {
+          name: bestDetection,
+          description: objectInfo,
+        }, config);
         if (response && response.status === 201) {
           toast.success('Card added successfully');
           setDetection('');
           historyRef.current = [];
           setBestDetection('');
+          setObjectInfo('');
         }
       }
     } catch (error) {
@@ -292,6 +328,11 @@ const ObjectDetector = () => {
         <div>Mode: {mode}</div>
         <div>Detected (stable): {bestDetection || 'none'}</div>
         <div>Current inference: {detectedClass ? `${detectedClass} (${(detectedScore * 100).toFixed(1)}%)` : 'none'}</div>
+        <div>Status: {objectStatus}</div>
+        <div className="object__info">
+          <strong>Info:</strong>
+          <p>{objectInfo || 'No info available yet. Hold still on a detected object to load info.'}</p>
+        </div>
       </div>
       {isDetecting ? (
         <button onClick={stopDetection} className="primary__btn">

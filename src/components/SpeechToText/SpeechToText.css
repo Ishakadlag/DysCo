@@ -62,6 +62,56 @@
     justify-content: center;
 }
 
+.stt__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.cancel__btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.cancel__btn:hover {
+    background-color: #c82333;
+}
+
+.games__btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.games__btn:hover {
+    background-color: #218838;
+}
+
+.game__options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.game__option__btn {
+    padding: 8px 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.game__option__btn:hover {
+    background-color: #0056b3;
+}
+
 @media screen and (max-width: 520px) {
     .stt__page__container audio {
         width: 250px;

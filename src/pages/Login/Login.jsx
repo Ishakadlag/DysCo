@@ -42,7 +42,8 @@ const Login = () => {
       }
     } catch (error) {
       console.log(error);
-      toast.error(error?.message);
+      const errorMessage = error?.response?.data?.message || error?.response?.statusText || error?.message || 'Login failed';
+      toast.error(errorMessage);
     }
   };
 

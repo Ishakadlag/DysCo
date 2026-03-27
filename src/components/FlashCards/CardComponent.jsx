@@ -5,7 +5,7 @@ import { useAuthContext } from '../../hooks/useAuthContext';
 import './FlashCards.css'
 const apiURL = import.meta.env.VITE_BACKEND_URL;
 
-const CardComponent = ({id, name, imageUrl}) => {
+const CardComponent = ({id, name, imageUrl, description}) => {
 
   const { user } = useAuthContext();
 
@@ -31,7 +31,8 @@ const CardComponent = ({id, name, imageUrl}) => {
   return (
     <div className="card__component">
       <h2>{name.toUpperCase()}</h2>
-      <img src={imageUrl} />
+      <img src={imageUrl} alt={name} />
+      {description && <p className="card__description">{description}</p>}
       <div>
         <span onClick={deleteCard}>🗑️</span>
       </div>
