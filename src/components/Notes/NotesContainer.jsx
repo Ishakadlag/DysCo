@@ -11,29 +11,30 @@ const apiURL = import.meta.env.VITE_BACKEND_URL;
 const NotesContainer = () => {
   const [notes, setNotes] = useState([]);
   const [searchText, setSearchText] = useState('');
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const { user } = useAuthContext();
 
-  useEffect(() => {
-    const fetchAllNotes = async () => {
-      try {
-        if (user) {
-          const config = {
-            headers: {
-              Authorization: `Bearer ${user?.accessToken}`,
-              'Content-Type': 'multipart/form-data',
-            },
-          };
-          const response = await axios.get(`${apiURL}/api/v1/note/all`, config);
-          if (response && response.status === 200) {
-            setNotes(response.data.notes);
-          }
+  const fetchAllNotes = async () => {
+    try {
+      if (user) {
+        const config = {
+          headers: {
+            Authorization: `Bearer ${user?.accessToken}`,
+            'Content-Type': 'multipart/form-data',
+          },
+        };
+        const response = await axios.get(`${apiURL}/api/v1/note/all`, config);
+        if (response && response.status === 200) {
+          setNotes(response.data.notes);
         }
-      } catch (error) {
-        console.log(error);
-        toast.error(error?.message);
       }
-    };
+    } catch (error) {
+      console.log(error);
+      toast.error(error?.message);
+    }
+  };
 
+  useEffect(() => {
     fetchAllNotes();
 
     const refreshInterval = setInterval(() => {
@@ -43,7 +44,11 @@ const NotesContainer = () => {
     return () => {
       clearInterval(refreshInterval);
     };
-  }, [user]);
+  }, [user, refreshTrigger]);
+
+  const refreshNotes = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
 
   return (
     <div className="all__notes__wrapper">
@@ -74,6 +79,7 @@ const NotesContainer = () => {
                 title={note.title}
                 content={note.content}
                 audioData={note.audioData}
+                refreshNotes={refreshNotes}
               />
             ))
         ) : (

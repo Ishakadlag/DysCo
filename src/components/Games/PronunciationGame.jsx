@@ -7,9 +7,31 @@ import './Games.css';
 const apiURL = import.meta.env.VITE_BACKEND_URL;
 
 const PronunciationGame = () => {
+  const apiURL = import.meta.env.VITE_BACKEND_URL;
   const [textInput, setTextInput] = useState('');
   const [selectedVoice, setSelectedVoice] = useState(null);
-  const [voices, setVoices] = useState([]);
+
+  const sendProgress = async (finalScore, totalCount = 1, passed) => {
+    try {
+      if (!user) return;
+      const recordResp = await axios.post(
+        `${apiURL}/api/v1/progress/record`,
+        {
+          gameType: 'pronunciation',
+          score: finalScore,
+          total: totalCount,
+          passed,
+          metadata: { text: textInput }
+        },
+        { headers: { Authorization: `Bearer ${user?.accessToken}` } }
+      );
+      const progressRecord = recordResp.data.progress;
+      console.log('Pronunciation progress recorded', progressRecord);
+      window.dispatchEvent(new CustomEvent('progressUpdated', { detail: { record: progressRecord } }));
+    } catch (error) {
+      console.error('Failed to record pronunciation progress', error);
+    }
+  };  const [voices, setVoices] = useState([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -129,7 +151,7 @@ const PronunciationGame = () => {
         mediaRecorder.stop();
         setIsRecording(false);
         toast.success('Recording stopped. Processing...');
-      }, 5000); // 5 second recording limit
+      }, 15000); // 15 second recording limit
     } catch (error) {
       toast.error('Microphone access denied');
     }
@@ -217,7 +239,9 @@ const PronunciationGame = () => {
     return costs[s2.length];
   };
 
-  const resetGame = () => {
+  const resetGame = async () => {
+    const passed = score >= 1;
+    await sendProgress(score, 1, passed);
     setScore(0);
     setGameStarted(false);
     setRecordedText('');

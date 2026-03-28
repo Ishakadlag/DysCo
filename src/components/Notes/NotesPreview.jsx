@@ -7,7 +7,7 @@ import './Notes.css';
 
 const apiURL = import.meta.env.VITE_BACKEND_URL;
 
-const NotesPreview = ({ isOpen, closeModal, id, title, content, isEditing, setIsEditing }) => {
+const NotesPreview = ({ isOpen, closeModal, id, title, content, isEditing, setIsEditing, refreshNotes }) => {
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
   const { user } = useAuthContext();
@@ -28,7 +28,7 @@ const NotesPreview = ({ isOpen, closeModal, id, title, content, isEditing, setIs
           },
         };
         const response = await axios.put(
-          `${apiURL}/note/update/${id}`,
+          `${apiURL}/api/v1/note/update/${id}`,
           { title: newTitle, content: newContent },
           config
         );
@@ -36,6 +36,9 @@ const NotesPreview = ({ isOpen, closeModal, id, title, content, isEditing, setIs
           toast.success('Note Updated Successfully');
           setIsEditing(false);
           closeModal();
+          if (refreshNotes) {
+            refreshNotes();
+          }
         }
       }
     } catch (error) {

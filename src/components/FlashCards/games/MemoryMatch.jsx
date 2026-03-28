@@ -1,12 +1,44 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useAuthContext } from '../../../hooks/useAuthContext';
 import './Games.css';
 
+const apiURL = import.meta.env.VITE_BACKEND_URL;
+
 const MemoryMatch = ({ cards, onBack }) => {
+  const { user } = useAuthContext();
   const [gameCards, setGameCards] = useState([]);
   const [flippedCards, setFlippedCards] = useState([]);
   const [matchedCards, setMatchedCards] = useState([]);
   const [moves, setMoves] = useState(0);
   const [gameWon, setGameWon] = useState(false);
+  const [hasRecorded, setHasRecorded] = useState(false);
+
+  const recordProgress = async (scoreValue, totalValue, passed, gameType = 'flashcards') => {
+    if (!user) return;
+    try {
+      const response = await axios.post(
+        `${apiURL}/api/v1/progress/record`,
+        { gameType, score: scoreValue, total: totalValue, passed },
+        { headers: { Authorization: `Bearer ${user?.accessToken}` } }
+      );
+      const progressRecord = response.data.progress;
+      window.dispatchEvent(new CustomEvent('progressUpdated', { detail: { record: progressRecord } }));
+    } catch (error) {
+      console.error('MemoryMatch progress record error', error);
+    }
+  };
+
+  useEffect(() => {
+    if (gameWon && !hasRecorded) {
+      const scoreValue = matchedCards.length;
+      const totalValue = cards.slice(0, 6).length;
+      const passed = scoreValue / totalValue >= 0.6;
+      recordProgress(scoreValue, totalValue, passed, 'flashcards');
+      setHasRecorded(true);
+    }
+  }, [gameWon, hasRecorded, matchedCards.length, cards.length]);
+
 
   useEffect(() => {
     if (cards.length >= 4) {
@@ -85,6 +117,7 @@ const MemoryMatch = ({ cards, onBack }) => {
 
   const resetGame = () => {
     initializeGame();
+    setHasRecorded(false);
   };
 
   if (cards.length < 4) {

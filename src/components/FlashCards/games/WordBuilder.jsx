@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useAuthContext } from '../../../hooks/useAuthContext';
 import './Games.css';
 
+const apiURL = import.meta.env.VITE_BACKEND_URL;
+
 const WordBuilder = ({ cards, onBack }) => {
+  const { user } = useAuthContext();
   const [currentCard, setCurrentCard] = useState(null);
   const [userInput, setUserInput] = useState('');
   const [score, setScore] = useState(0);
@@ -11,6 +16,31 @@ const WordBuilder = ({ cards, onBack }) => {
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [gameCompleted, setGameCompleted] = useState(false);
+  const [hasRecorded, setHasRecorded] = useState(false);
+
+  const recordProgress = async (scoreValue, totalValue, passed, gameType = 'flashcards') => {
+    if (!user) return;
+    try {
+      const response = await axios.post(
+        `${apiURL}/api/v1/progress/record`,
+        { gameType, score: scoreValue, total: totalValue, passed },
+        { headers: { Authorization: `Bearer ${user?.accessToken}` } }
+      );
+      const progressRecord = response.data.progress;
+      window.dispatchEvent(new CustomEvent('progressUpdated', { detail: { record: progressRecord } }));
+    } catch (error) {
+      console.error('WordBuilder progress record error', error);
+    }
+  };
+
+  useEffect(() => {
+    if (gameCompleted && !hasRecorded && gameCards.length > 0) {
+      const passed = score / gameCards.length >= 0.6;
+      recordProgress(score, gameCards.length, passed, 'flashcards');
+      setHasRecorded(true);
+    }
+  }, [gameCompleted, hasRecorded, score, gameCards.length]);
+
 
   useEffect(() => {
     if (cards.length > 0) {
@@ -66,6 +96,7 @@ const WordBuilder = ({ cards, onBack }) => {
 
   const resetGame = () => {
     initializeGame();
+    setHasRecorded(false);
   };
 
   if (cards.length === 0) {
@@ -116,9 +147,6 @@ const WordBuilder = ({ cards, onBack }) => {
         <div className='wordbuilder__container'>
           <div className='wordbuilder__card'>
             <img src={currentCard.imageUrl} alt={currentCard.name} />
-            {currentCard.description && (
-              <p className='wordbuilder__hint'>{currentCard.description}</p>
-            )}
           </div>
 
           <div className='input__section'>

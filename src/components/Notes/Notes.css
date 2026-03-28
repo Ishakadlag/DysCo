@@ -123,6 +123,24 @@
   justify-content: space-between;
   font-size: 20px;
   color: #000000;
+  gap: 8px;
+}
+
+.note__icons div,
+.note__icons span {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.note__icons div:hover,
+.note__icons span:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+  transform: scale(1.15);
 }
 
 .overlay {

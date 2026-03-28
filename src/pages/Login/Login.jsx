@@ -4,14 +4,14 @@ import toast from 'react-hot-toast';
 import axios from 'axios';
 import { useAuthContext } from '../../hooks/useAuthContext';
 import './Login.css';
-const apiURL = import.meta.env.VITE_BACKEND_URL;
-
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
   const { dispatch } = useAuthContext();
+
+  const apiURL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
   const handleLogin = async () => {
     try {

@@ -6,8 +6,6 @@ import { useAuthContext } from '../../hooks/useAuthContext';
 import { useTextContext } from '../../context/TextContext';
 import "./SpeechToText.css";
 
-const apiURL = import.meta.env.VITE_BACKEND_URL;
-
 const SpeechToText = () => {
   const [audioFile, setAudioFile] = useState(null);
   const [transcript, setTranscript] = useState("");
@@ -17,6 +15,8 @@ const SpeechToText = () => {
 
   const { user } = useAuthContext();
   const { updateSharedText } = useTextContext();
+
+  const apiURL = import.meta.env.VITE_BACKEND_URL;
 
   const languages = [
     { code: 'en', name: 'English' },

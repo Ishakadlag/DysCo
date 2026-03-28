@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useTextContext } from '../../context/TextContext';
+import { useAuthContext } from '../../hooks/useAuthContext';
 import './Games.css';
+
+const apiURL = import.meta.env.VITE_BACKEND_URL;
 
 const ListeningGame = () => {
   const [textInput, setTextInput] = useState('');
@@ -13,9 +17,37 @@ const ListeningGame = () => {
   const [gameStarted, setGameStarted] = useState(false);
   const [score, setScore] = useState(0);
   const [attempts, setAttempts] = useState(0);
-  const { sharedText, selectedVoice: sharedVoice, updateSharedText } = useTextContext();
+  const { sharedText, selectedVoice: sharedVoice } = useTextContext();
+  const { user } = useAuthContext();
 
-  React.useEffect(() => {
+  const sendProgress = async (scoreValue, totalValue, passedValue) => {
+    try {
+      if (!user) return;
+      const recordResp = await axios.post(
+        `${apiURL}/api/v1/progress/record`,
+        {
+          gameType: 'listening',
+          score: scoreValue,
+          total: totalValue,
+          passed: passedValue,
+          metadata: { attempts: attempts }
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${user?.accessToken}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      const progressRecord = recordResp.data.progress;
+      console.log('Listening progress recorded', progressRecord);
+      window.dispatchEvent(new CustomEvent('progressUpdated', { detail: { record: progressRecord } }));
+    } catch (error) {
+      console.error('Could not send listening game progress', error);
+    }
+  };
+
+  useEffect(() => {
     const loadVoices = () => {
       const availableVoices = window.speechSynthesis.getVoices();
       setVoices(availableVoices);
@@ -34,7 +66,7 @@ const ListeningGame = () => {
     refresh();
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (sharedText && !gameStarted) {
       setTextInput(sharedText);
       if (sharedVoice) {
@@ -67,6 +99,7 @@ const ListeningGame = () => {
         setIsPlaying(true);
         setIsPaused(false);
       };
+
       utterance.onend = () => {
         setIsPlaying(false);
         setIsPaused(false);
@@ -113,14 +146,17 @@ const ListeningGame = () => {
     if (userText === correctText) {
       toast.success('🎉 Correct! Perfect spelling!');
       setScore(score + 1);
+      sendProgress(score + 1, 1, true);
       setGameStarted(false);
       setUserAnswer('');
       setTextInput('');
     } else {
       const newAttempts = attempts + 1;
       setAttempts(newAttempts);
+
       if (newAttempts >= 3) {
         toast.error(`❌ Game Over! The correct answer was: "${textInput}"`);
+        sendProgress(score, 1, false);
         setGameStarted(false);
         setUserAnswer('');
       } else {
@@ -146,7 +182,7 @@ const ListeningGame = () => {
     <div className="game__container">
       <div className="game__card">
         <h1>🎧 Listening & Spelling Game</h1>
-        
+
         {!gameStarted ? (
           <div className="game__setup">
             <h2>Enter Text to Practice</h2>
@@ -180,9 +216,9 @@ const ListeningGame = () => {
             <div className="game__instruction">
               Click the Play button and listen carefully, then type what you heard.
             </div>
-            
-            <button 
-              className="game__btn play__btn" 
+
+            <button
+              className="game__btn play__btn"
               onClick={handlePlayAgain}
               disabled={isPlaying}
             >
@@ -191,22 +227,22 @@ const ListeningGame = () => {
 
             {isPlaying && (
               <div className="audio__controls">
-                <button 
-                  className="game__btn control__btn" 
+                <button
+                  className="game__btn control__btn"
                   onClick={pauseAudio}
                   disabled={isPaused}
                 >
                   ⏸️ Pause
                 </button>
-                <button 
-                  className="game__btn control__btn" 
+                <button
+                  className="game__btn control__btn"
                   onClick={resumeAudio}
                   disabled={!isPaused}
                 >
                   ▶️ Resume
                 </button>
-                <button 
-                  className="game__btn control__btn" 
+                <button
+                  className="game__btn control__btn"
                   onClick={stopAudio}
                 >
                   ⏹️ Stop
@@ -225,20 +261,18 @@ const ListeningGame = () => {
               />
             </div>
 
-            <div className="game__attempts">
-              Attempts: {attempts}/3
-            </div>
+            <div className="game__attempts">Attempts: {attempts}/3</div>
 
-            <button 
-              className="game__btn check__btn" 
+            <button
+              className="game__btn check__btn"
               onClick={handleCheckAnswer}
               disabled={!userAnswer.trim()}
             >
               Check Answer ✓
             </button>
-            
-            <button 
-              className="game__btn reset__btn" 
+
+            <button
+              className="game__btn reset__btn"
               onClick={resetGame}
             >
               Quit Game

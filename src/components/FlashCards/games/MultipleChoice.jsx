@@ -1,13 +1,43 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useAuthContext } from '../../../hooks/useAuthContext';
 import './Games.css';
 
+const apiURL = import.meta.env.VITE_BACKEND_URL;
+
 const MultipleChoice = ({ cards, onBack }) => {
+  const { user } = useAuthContext();
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [gameQuestions, setGameQuestions] = useState([]);
   const [gameCompleted, setGameCompleted] = useState(false);
+  const [hasRecorded, setHasRecorded] = useState(false);
+
+  const recordProgress = async (scoreValue, totalValue, passed, gameType = 'flashcards') => {
+    if (!user) return;
+    try {
+      const response = await axios.post(
+        `${apiURL}/api/v1/progress/record`,
+        { gameType, score: scoreValue, total: totalValue, passed },
+        { headers: { Authorization: `Bearer ${user?.accessToken}` } }
+      );
+      const progressRecord = response.data.progress;
+      window.dispatchEvent(new CustomEvent('progressUpdated', { detail: { record: progressRecord } }));
+    } catch (error) {
+      console.error('MultipleChoice progress record error', error);
+    }
+  };
+
+  useEffect(() => {
+    if (gameCompleted && !hasRecorded && gameQuestions.length > 0) {
+      const passed = score / gameQuestions.length >= 0.6;
+      recordProgress(score, gameQuestions.length, passed, 'flashcards');
+      setHasRecorded(true);
+    }
+  }, [gameCompleted, hasRecorded, score, gameQuestions.length]);
+
 
   useEffect(() => {
     if (cards.length >= 4) {
@@ -69,6 +99,7 @@ const MultipleChoice = ({ cards, onBack }) => {
 
   const resetGame = () => {
     generateQuestions();
+    setHasRecorded(false);
   };
 
   if (cards.length < 4) {
@@ -120,9 +151,6 @@ const MultipleChoice = ({ cards, onBack }) => {
         <div className='question__container'>
           <div className='question__card'>
             <img src={question.card.imageUrl} alt={question.card.name} />
-            {question.card.description && (
-              <p className='question__hint'>{question.card.description}</p>
-            )}
           </div>
 
           <h3>{question.question}</h3>

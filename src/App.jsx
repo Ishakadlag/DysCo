@@ -6,6 +6,8 @@ import Login from './pages/Login/Login'
 import Register from './pages/Register/Register'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Footer from './components/Footer/Footer'
+import QuizGenerator from './components/Quiz/QuizGenerator'
+import QuizContainer from './components/Quiz/QuizContainer'
 
 function App() {
 
@@ -16,6 +18,8 @@ function App() {
           <Route path='/' element={<Login />}/>
           <Route path='/register' element={<Register/>}/>
           <Route path='/home' element={<Dashboard />}/>
+          <Route path='/quiz' element={<QuizGenerator />}/>
+          <Route path='/quiz/take/:quizId' element={<QuizContainer />}/>
         </Routes>
         <Footer />
         <Toaster position='top-center' />

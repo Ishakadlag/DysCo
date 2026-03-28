@@ -1,12 +1,41 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useAuthContext } from '../../../hooks/useAuthContext';
 import './Games.css';
 
+const apiURL = import.meta.env.VITE_BACKEND_URL;
+
 const CategorySort = ({ cards, onBack }) => {
+  const { user } = useAuthContext();
   const [gameCards, setGameCards] = useState([]);
   const [categories, setCategories] = useState([]);
   const [draggedCard, setDraggedCard] = useState(null);
   const [score, setScore] = useState(0);
   const [gameCompleted, setGameCompleted] = useState(false);
+  const [hasRecorded, setHasRecorded] = useState(false);
+
+  const recordProgress = async (scoreValue, totalValue, passed, gameType = 'flashcards') => {
+    if (!user) return;
+    try {
+      const response = await axios.post(
+        `${apiURL}/api/v1/progress/record`,
+        { gameType, score: scoreValue, total: totalValue, passed },
+        { headers: { Authorization: `Bearer ${user?.accessToken}` } }
+      );
+      const progressRecord = response.data.progress;
+      window.dispatchEvent(new CustomEvent('progressUpdated', { detail: { record: progressRecord } }));
+    } catch (err) {
+      console.error('CategorySort progress record error', err);
+    }
+  };
+
+  useEffect(() => {
+    if (gameCompleted && !hasRecorded) {
+      const passed = score >= gameCards.length * 0.6;
+      recordProgress(score, gameCards.length, passed, 'flashcards');
+      setHasRecorded(true);
+    }
+  }, [gameCompleted, hasRecorded, score, gameCards.length]);
 
   useEffect(() => {
     if (cards.length >= 8) {
@@ -111,22 +140,31 @@ const CategorySort = ({ cards, onBack }) => {
 
     setDraggedCard(null);
 
-    // Check if all cards are placed
-    setTimeout(() => {
-      checkGameCompletion();
-    }, 100);
+    // Evaluate updated game state
+    const updatedCards = gameCards.map(card =>
+      card._id === draggedCard._id
+        ? { ...card, currentCategory: categoryName }
+        : card
+    );
+
+    const allPlaced = updatedCards.every(card => card.currentCategory !== null);
+    if (allPlaced) {
+      const correctPlacements = updatedCards.reduce(
+        (count, card) => (card.currentCategory === card.correctCategory ? count + 1 : count),
+        0
+      );
+      setScore(correctPlacements);
+      setGameCompleted(true);
+    }
   };
 
   const checkGameCompletion = () => {
     const allPlaced = gameCards.every(card => card.currentCategory !== null);
     if (allPlaced) {
-      // Calculate score
-      let correctPlacements = 0;
-      gameCards.forEach(card => {
-        if (card.currentCategory === card.correctCategory) {
-          correctPlacements++;
-        }
-      });
+      const correctPlacements = gameCards.reduce(
+        (count, card) => (card.currentCategory === card.correctCategory ? count + 1 : count),
+        0
+      );
       setScore(correctPlacements);
       setGameCompleted(true);
     }
@@ -134,6 +172,7 @@ const CategorySort = ({ cards, onBack }) => {
 
   const resetGame = () => {
     initializeGame();
+    setHasRecorded(false);
   };
 
   if (cards.length < 8) {
